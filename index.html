@@ -89,15 +89,14 @@ i{position:absolute;top:-4%;background:linear-gradient(55deg,#901d33,#d77e79);wi
 <g transform="translate(312 266) rotate(23) scale(.57)"><use href="#sprig"/><path d="M-8 -105C-47 -130 -7 -151 2 -140Q21 -150 29 -132Q36 -103 5 -100Z" stroke="#5e1d20" stroke-width="2" fill="#a72f35"/><path d="M-18 -132Q16 -139 18 -114M-14 -110Q-8 -138 26 -132M-6 -134Q-3 -114 10 -129" fill="none" stroke="#661922" stroke-width="3"/></g>
 </g></svg>
 <span id="prompt">轻触猫爪，拆开这封信</span></button></section>
-<section id="show" inert><video playsinline webkit-playsinline x5-playsinline preload="auto" poster="cover.jpg" src="flowers.mp4"></video>
-<nav><button id="again">再看一次</button><button id="mute">关闭音乐</button><a hidden href="flowers.mp4">直接播放</a></nav></section></main>
+<section id="show" inert><video playsinline webkit-playsinline x5-playsinline preload="auto" poster="cover.jpg" src="flowers.mp4?v=2"></video>
+<nav><button id="again">再看一次</button><a hidden href="flowers.mp4?v=2">直接播放</a></nav></section></main>
 <script>
 const $=q=>document.querySelector(q), v=$('video'), intro=$('#intro'), main=$('main');
 for(let k=0;k<11;k++){const p=document.createElement('i');p.style.cssText='left:'+((k*37+5)%99)+'%;animation-duration:'+(8+k%5)+'s;animation-delay:-'+k*3.41+'s;scale:'+(.52+(k*19%58)/100);$('#petals').append(p)}
 function play(){v.play().catch(()=>{v.controls=true;$('nav a').hidden=false})}
-$('#open').onclick=()=>{if(main.classList.contains('playing'))return;v.muted=false;play();intro.classList.add('opening');main.classList.add('playing');$('#show').removeAttribute('inert');setTimeout(()=>{const s=document.getElementById('sheet');s.parentNode.insertBefore(document.getElementById('lid'),s)},690);setTimeout(()=>intro.hidden=true,1500)}
+$('#open').onclick=()=>{if(main.classList.contains('playing'))return;play();intro.classList.add('opening');main.classList.add('playing');$('#show').removeAttribute('inert');setTimeout(()=>{const s=document.getElementById('sheet');s.parentNode.insertBefore(document.getElementById('lid'),s)},690);setTimeout(()=>intro.hidden=true,1500)}
 $('#again').onclick=()=>{play();v.currentTime=1.45}
-$('#mute').onclick=()=>{v.muted=!v.muted;$('#mute').textContent=v.muted?'开启音乐':'关闭音乐'}
 v.onerror=()=>{$('nav a').hidden=false}
 </script></body></html>
 
