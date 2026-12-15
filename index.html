@@ -31,17 +31,17 @@ button{font:inherit;border:0;color:inherit;background:none;padding:0;cursor:poin
 .opening #cat{animation:none;transform:translateY(100px);transition:transform .25s}
 .opening #sheet{transform:translateY(-128px)}
 .opening .copy,.opening #prompt{opacity:0;transition:opacity .35s}
-.opening #art{animation:expand .63s .89s both;transform-origin:50% 12%}
+.revealing #art{animation:expand .63s both;transform-origin:50% 12%}
 @keyframes expand{to{transform:translateY(-12%) scale(2.8);opacity:0}}
 #show{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(#fff4db,#f7e2bb)}
-.playing #show{opacity:1;pointer-events:auto;transition:opacity .43s 1s}
+.playing #show{opacity:1;pointer-events:auto;transition:opacity .43s .1s}
 video{display:block;width:min(100vw,calc((100vh - 86px)*.6818),640px);width:min(100vw,calc((100dvh - 86px)*.6818),640px);aspect-ratio:15/22;box-shadow:0 8px 35px #60331015}
 nav{display:flex;gap:24px;align-items:center;height:44px}nav button,nav a{font-size:16px;color:#842a30;padding:10px 6px}
 #petals{inset:0;position:absolute;overflow:hidden;pointer-events:none;z-index:1}.playing #petals{z-index:4;opacity:.6;clip-path:polygon(0 0,100% 0,100% 20%,0 20%)}
 i{position:absolute;top:-4%;background:linear-gradient(55deg,#901d33,#d77e79);width:12px;height:17px;border-radius:80% 12% 66% 40%;animation:fall 10s linear infinite;opacity:.65}
 @keyframes fall{0%{transform:translate(0,0) rotate(5deg)}48%{transform:translate(40px,55vh) rotate(186deg) rotateY(110deg)}100%{transform:translate(-20px,110vh) rotate(390deg)}}
 @media(prefers-reduced-motion:reduce){#cat,#blink,#seal,#art,i{animation:none}}
-</style></head><body>
+#status{position:absolute;bottom:5%;width:100%;font-size:16px;color:#842a30;z-index:5;text-align:center}#status a{color:inherit}.playing #petals{display:none}</style></head><body>
 <main><div id="petals"></div>
 <section id="intro">
 <div class="copy"><h1>致正在看这封信的你</h1><p>希望这份突如其来的小惊喜，<br>能让你今天多开心一点。</p>
@@ -89,14 +89,53 @@ i{position:absolute;top:-4%;background:linear-gradient(55deg,#901d33,#d77e79);wi
 <g transform="translate(312 266) rotate(23) scale(.57)"><use href="#sprig"/><path d="M-8 -105C-47 -130 -7 -151 2 -140Q21 -150 29 -132Q36 -103 5 -100Z" stroke="#5e1d20" stroke-width="2" fill="#a72f35"/><path d="M-18 -132Q16 -139 18 -114M-14 -110Q-8 -138 26 -132M-6 -134Q-3 -114 10 -129" fill="none" stroke="#661922" stroke-width="3"/></g>
 </g></svg>
 <span id="prompt">轻触猫爪，拆开这封信</span></button></section>
-<section id="show" inert><video playsinline webkit-playsinline x5-playsinline preload="auto" poster="cover.jpg" src="flowers.mp4?v=2"></video>
-<nav><button id="again">再看一次</button><a hidden href="flowers.mp4?v=2">直接播放</a></nav></section></main>
+<section id="show" inert><video muted playsinline webkit-playsinline x5-playsinline preload="auto" poster="cover.jpg"></video>
+<nav><button id="again">再看一次</button><a hidden href="bloom.mp4">直接播放</a></nav></section><div id="status" role="status"></div></main>
 <script>
 const $=q=>document.querySelector(q), v=$('video'), intro=$('#intro'), main=$('main');
 for(let k=0;k<11;k++){const p=document.createElement('i');p.style.cssText='left:'+((k*37+5)%99)+'%;animation-duration:'+(8+k%5)+'s;animation-delay:-'+k*3.41+'s;scale:'+(.52+(k*19%58)/100);$('#petals').append(p)}
-function play(){v.play().catch(()=>{v.controls=true;$('nav a').hidden=false})}
-$('#open').onclick=()=>{if(main.classList.contains('playing'))return;play();intro.classList.add('opening');main.classList.add('playing');$('#show').removeAttribute('inert');setTimeout(()=>{const s=document.getElementById('sheet');s.parentNode.insertBefore(document.getElementById('lid'),s)},690);setTimeout(()=>intro.hidden=true,1500)}
-$('#again').onclick=()=>{play();v.currentTime=1.45}
-v.onerror=()=>{$('nav a').hidden=false}
-</script></body></html>
 
+const statusBox=$('#status'), file='bloom.mp4';
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let tapped=false,ready=false,usingFile=false;
+v.muted=true;
+function direct(){
+ if(usingFile){$('nav a').hidden=false;return}
+ usingFile=true;v.src=file;v.load();
+}
+async function prepare(){
+ const signaler=new AbortController();
+ const timer=setTimeout(()=>signaler.abort(),18000);
+ try{
+   const response=await fetch(file,{signal:signaler.signal});
+   if(!response.ok)throw Error();
+   const bytes=await response.blob();
+   if(bytes.size!==956519)throw Error();
+   v.src=URL.createObjectURL(bytes);v.load();
+ }catch{direct()}finally{clearTimeout(timer)}
+ ready=true;
+}
+v.onerror=direct;
+const preload=prepare();
+async function play(){
+ try{await v.play();$('#again').textContent='再看一次'}
+ catch{v.controls=true;$('#again').textContent='点击播放';$('nav a').hidden=false}
+}
+$('#open').onclick=async()=>{
+ if(tapped)return;
+ tapped=true;intro.classList.add('opening');
+ setTimeout(()=>{const s=$('#sheet');s.parentNode.insertBefore($('#lid'),s)},690);
+ await delay(900);
+ if(!ready)statusBox.textContent='小猫正在准备花束…';
+ await preload;
+ statusBox.textContent='';
+ intro.classList.add('revealing');main.classList.add('playing');
+ $('#show').removeAttribute('inert');
+ await delay(540);
+ intro.hidden=true;play()
+};
+$('#again').onclick=()=>{v.currentTime=0;play()};
+v.onended=()=>$('#again').textContent='再看一次';
+v.onwaiting=()=>{if(intro.hidden)statusBox.textContent='正在加载…'};
+v.onplaying=()=>statusBox.textContent='';
+</script></body></html>
